@@ -1,0 +1,944 @@
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0A1628;--navy2:#112240;--navy3:#1A3055;--teal:#00C9A7;--teal2:#00B09B;--teal3:#00896F;--teal4:#E0FAF6;--gold:#F5A623;--gold2:#E6961E;--gold-light:#FEF5E7;--red:#E74C3C;--red-light:#FEF0EE;--green:#27AE60;--green-light:#EDFAF3;--white:#FFF;--surface:#F8FAFC;--surface2:#EFF2F7;--text:#1A2332;--text2:#4A5568;--text3:#8892A4;--text4:#BAC4D2;--border:#E2E8F0;--border2:#CBD5E0;--shadow:0 4px 20px rgba(10,22,40,0.09);--r:16px;--r2:12px;--r3:8px}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:13px}
+h1,h2,h3,h4,h5{font-family:'Sora',sans-serif}
+a{text-decoration:none;color:inherit}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;border:none}
+input,select{font-family:'DM Sans',sans-serif;outline:none}
+/* Layout */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:220px;min-height:100vh;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;overflow-y:auto}
+.main-area{margin-left:220px;flex:1;display:flex;flex-direction:column}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:100}
+.pg{display:none}.pg.active{display:block}
+/* Sidebar */
+.sb-logo{padding:18px 18px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.sb-logo-icon{width:34px;height:34px;background:var(--teal);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-icon i{font-size:18px;color:#fff}
+.sb-logo-text h2{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff}
+.sb-logo-text p{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px}
+.sb-role-sw{margin:10px 10px 0;border-radius:10px;background:rgba(255,255,255,0.06);padding:3px;display:flex}
+.sb-role-tab{flex:1;padding:6px 2px;text-align:center;font-size:10px;font-weight:600;border-radius:7px;cursor:pointer;color:rgba(255,255,255,0.4);font-family:'Sora',sans-serif;transition:all 0.2s}
+.sb-role-tab.active{background:var(--teal);color:var(--navy)}
+.sb-sec{padding:12px 8px 2px}
+.sb-lbl{font-size:9px;font-weight:600;color:rgba(255,255,255,0.28);letter-spacing:1px;text-transform:uppercase;padding:0 10px;margin-bottom:4px;font-family:'Sora',sans-serif}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:all 0.18s;margin-bottom:2px}
+.sb-item:hover{background:rgba(255,255,255,0.06)}
+.sb-item.active{background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.2)}
+.sb-item i{font-size:16px;color:rgba(255,255,255,0.4);flex-shrink:0}
+.sb-item.active i{color:var(--teal)}
+.sb-item span{font-size:12px;font-weight:500;color:rgba(255,255,255,0.5)}
+.sb-item.active span{color:#fff}
+.sb-badge{margin-left:auto;background:var(--teal);color:var(--navy);font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;font-family:'Sora',sans-serif}
+.sb-badge-r{background:var(--red);color:#fff}
+.sb-bottom{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.07)}
+.sb-user{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);cursor:pointer}
+.sb-av{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:11px;font-weight:700;color:var(--navy);flex-shrink:0}
+.sb-user h4{font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:#fff}
+.sb-user p{font-size:10px;color:rgba(255,255,255,0.4)}
+/* Topbar */
+.tb-search{flex:1;max-width:320px;position:relative}
+.tb-search i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.tb-search input{width:100%;padding:8px 10px 8px 32px;border:1.5px solid var(--border);border-radius:10px;font-size:12px;color:var(--text);background:var(--surface)}
+.tb-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.tb-btn{width:34px;height:34px;border-radius:9px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.tb-btn i{font-size:16px;color:var(--text2)}
+.tb-notif{position:absolute;top:-3px;right:-3px;width:14px;height:14px;background:var(--red);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff}
+.tb-user{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;background:var(--surface);border:1px solid var(--border);border-radius:9px;cursor:pointer}
+.tb-av{width:26px;height:26px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:10px;font-weight:700;color:var(--navy)}
+/* Landing */
+#landing-pg{background:var(--navy);min-height:100vh}
+.l-nav{display:flex;align-items:center;padding:16px 48px;border-bottom:1px solid rgba(255,255,255,0.07);gap:24px}
+.l-logo{display:flex;align-items:center;gap:10px}
+.l-logo-ic{width:38px;height:38px;background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.l-logo-ic i{font-size:20px;color:#fff}
+.l-logo-t{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.l-links{display:flex;gap:24px;margin-left:24px}
+.l-links a{font-size:13px;color:rgba(255,255,255,0.55);font-weight:500}
+.l-acts{margin-left:auto;display:flex;gap:8px}
+.btn{padding:9px 20px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'Sora',sans-serif;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px}
+.btn-p{background:var(--teal);color:#fff}
+.btn-p:hover{background:var(--teal2)}
+.btn-ow{background:transparent;border:1.5px solid rgba(255,255,255,0.22);color:#fff}
+.btn-ow:hover{border-color:var(--teal);color:var(--teal)}
+.btn-out{background:transparent;border:1.5px solid var(--border2);color:var(--text2)}
+.btn-out:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:8px}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+.hero{padding:60px 48px 48px;display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(0,201,167,0.12);border:1px solid rgba(0,201,167,0.25);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--teal);margin-bottom:20px;font-family:'Sora',sans-serif}
+.hero h1{font-family:'Sora',sans-serif;font-size:42px;font-weight:800;color:#fff;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
+.hero h1 span{color:var(--teal)}
+.hero p{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.7;max-width:480px;margin-bottom:24px}
+.hero-acts{display:flex;gap:10px}
+.hero-stats{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.08)}
+.hero-stat .num{font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:#fff}
+.hero-stat .lbl{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+.sw{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--r);padding:24px}
+.sw h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.sw-ig{margin-bottom:12px}
+.sw-ig label{display:block;font-size:10px;font-weight:600;color:rgba(255,255,255,0.38);letter-spacing:0.7px;text-transform:uppercase;margin-bottom:5px;font-family:'Sora',sans-serif}
+.sw-inp{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 12px;cursor:pointer}
+.sw-inp i{font-size:14px;color:var(--teal)}
+.sw-inp span{font-size:13px;color:rgba(255,255,255,0.72)}
+.sw-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feat-sec{padding:48px;background:var(--navy2)}
+.sec-hdr{text-align:center;margin-bottom:36px}
+.sec-tag{display:inline-block;background:rgba(0,201,167,0.12);border:1px solid rgba(0,201,167,0.2);color:var(--teal);font-size:10px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:10px;font-family:'Sora',sans-serif}
+.sec-hdr h2{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+.sec-hdr p{font-size:13px;color:rgba(255,255,255,0.45);margin-top:8px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:960px;margin:0 auto}
+.fc{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r);padding:24px;transition:all 0.25s}
+.fc:hover{border-color:rgba(0,201,167,0.3);transform:translateY(-3px)}
+.fc-ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.fc-ic-t{background:rgba(0,201,167,0.15)}
+.fc-ic-g{background:rgba(245,166,35,0.15)}
+.fc-ic-r{background:rgba(231,76,60,0.15)}
+.fc-ic-t i{color:var(--teal);font-size:22px}
+.fc-ic-g i{color:var(--gold);font-size:22px}
+.fc-ic-r i{color:var(--red);font-size:22px}
+.fc h3{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:6px}
+.fc p{font-size:12px;color:rgba(255,255,255,0.42);line-height:1.6}
+.roles-sec{padding:48px;background:var(--navy)}
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:820px;margin:0 auto}
+.rc{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:all 0.25s}
+.rc:hover{border-color:var(--teal);transform:translateY(-3px)}
+.rc-ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.rc h3{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:6px}
+.rc p{font-size:12px;color:rgba(255,255,255,0.42);line-height:1.55;margin-bottom:16px}
+.l-footer{padding:28px 48px;border-top:1px solid rgba(255,255,255,0.07);display:flex;justify-content:space-between;align-items:center;background:var(--navy2)}
+/* Dashboard */
+.pg-content{padding:24px}
+.pg-hdr{margin-bottom:20px}
+.pg-hdr h1{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.4px}
+.pg-hdr p{font-size:12px;color:var(--text3);margin-top:3px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:all 0.2s;cursor:default}
+.stat-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.si{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.si i{font-size:18px}
+.si-t{background:var(--teal4)}.si-t i{color:var(--teal)}
+.si-g{background:var(--gold-light)}.si-g i{color:var(--gold)}
+.si-gr{background:var(--green-light)}.si-gr i{color:var(--green)}
+.si-r{background:var(--red-light)}.si-r i{color:var(--red)}
+.stat-card .val{font-family:'Sora',sans-serif;font-size:24px;font-weight:700;color:var(--text)}
+.stat-card .lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.stat-card .trend{font-size:11px;font-weight:600;margin-top:8px}
+.tu{color:var(--green)}.td{color:var(--red)}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.ct{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+/* Table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:8px 12px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;font-family:'Sora',sans-serif;border-bottom:2px solid var(--border)}
+tbody td{padding:11px 12px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface)}
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;font-family:'Sora',sans-serif}
+.bg-gr{background:var(--green-light);color:var(--green)}
+.bg-r{background:var(--red-light);color:var(--red)}
+.bg-gd{background:var(--gold-light);color:var(--gold2)}
+.bg-n{background:var(--surface2);color:var(--navy3)}
+.bg-t{background:var(--teal4);color:var(--teal3)}
+/* Search */
+.sh-hero{background:var(--navy);border-radius:var(--r);padding:24px;margin-bottom:18px;position:relative;overflow:hidden}
+.sh-hero h2{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:16px}
+.sf{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:10px;align-items:end}
+.sfg{display:flex;flex-direction:column;gap:4px}
+.sfg label{font-size:10px;font-weight:600;color:rgba(255,255,255,0.42);text-transform:uppercase;letter-spacing:0.6px;font-family:'Sora',sans-serif}
+.sfi{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:9px 12px}
+.sfi i{font-size:14px;color:var(--teal);flex-shrink:0}
+.sfi input,.sfi select{background:transparent;border:none;color:#fff;font-size:13px;width:100%;font-family:'DM Sans',sans-serif}
+.sfi input::placeholder{color:rgba(255,255,255,0.32)}
+.sfi select option{background:var(--navy2)}
+.fpill{padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;font-family:'Sora',sans-serif;background:#fff;display:inline-flex}
+.fpill.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.frow{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+/* Bus result */
+.br{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px;cursor:pointer;transition:all 0.2s}
+.br:hover{border-color:var(--teal);box-shadow:var(--shadow)}
+.br-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--navy)}
+.br-n{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:#fff}
+.br-s{font-size:11px;color:rgba(255,255,255,0.42);margin-top:1px}
+.br-b{padding:16px;display:grid;grid-template-columns:140px 1fr 180px;gap:20px;align-items:center}
+.brt{text-align:center}
+.brt .t{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text)}
+.brt .c{font-size:11px;color:var(--text3);margin-top:2px}
+.brl{display:flex;flex-direction:column;align-items:center;gap:3px}
+.brl .d{font-size:11px;color:var(--text3)}
+.brl-line{width:100%;height:2px;background:var(--border);position:relative;margin:3px 0}
+.brl-line::before,.brl-line::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);position:absolute;top:-2px}
+.brl-line::before{left:0}.brl-line::after{right:0}
+.at{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;background:var(--surface2);border-radius:5px;font-size:10px;color:var(--text2)}
+.at i{font-size:10px;color:var(--teal)}
+.br-pr{text-align:center;border-left:1px solid var(--border);padding-left:18px}
+.br-pr .p{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--teal)}
+.br-pr .ps{font-size:11px;color:var(--text3)}
+.br-pr .se{font-size:11px;color:var(--text2);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:3px}
+.br-pr .se i{font-size:12px;color:var(--teal)}
+.stars{display:flex;gap:2px;justify-content:center}
+.stars i{font-size:11px;color:var(--gold)}
+/* Seat */
+.smw{display:grid;grid-template-columns:1fr 280px;gap:20px}
+.bv{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.bn{width:100px;height:34px;background:var(--navy3);border-radius:50px 50px 0 0;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+.bn i{font-size:18px;color:var(--teal)}
+.bb{background:var(--surface);border:2px solid var(--border2);border-radius:0 0 14px 14px;padding:14px}
+.sleg{display:flex;gap:16px;margin-bottom:16px;justify-content:center}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.ld{width:16px;height:16px;border-radius:4px}
+.la{background:var(--surface2);border:1.5px solid var(--border2)}
+.ls{background:var(--teal)}
+.lb{background:var(--border)}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:280px;margin:0 auto}
+.seat{width:100%;aspect-ratio:1;border-radius:6px;border:1.5px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:all 0.15s;font-family:'Sora',sans-serif;color:var(--text3)}
+.seat:hover:not(.booked){border-color:var(--teal);background:var(--teal4)}
+.seat.selected{background:var(--teal);border-color:var(--teal);color:#fff}
+.seat.booked{background:var(--border);cursor:not-allowed;color:var(--text4)}
+.seat.aisle{background:transparent;border:none;cursor:default}
+.bsp{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;height:fit-content;position:sticky;top:64px}
+.os-r{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.os-r span{color:var(--text2)}
+.os-r strong{color:var(--text);font-family:'Sora',sans-serif}
+.os-tot{border-top:2px solid var(--border);padding-top:10px;margin-top:4px;font-size:14px}
+/* Payment */
+.pay-g{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.pmg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pm{background:#fff;border:2px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all 0.2s}
+.pm.active{border-color:var(--teal);background:var(--teal4)}
+.pm i{font-size:22px;color:var(--navy2);margin-bottom:6px;display:block}
+.pm.active i{color:var(--teal3)}
+.pm span{font-size:11px;font-weight:600;color:var(--text2);font-family:'Sora',sans-serif;display:block}
+.pm.active span{color:var(--teal3)}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:10px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;font-family:'Sora',sans-serif}
+.fi{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;color:var(--text);background:var(--surface)}
+.fi:focus{border-color:var(--teal)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.os{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;height:fit-content;position:sticky;top:64px}
+.sec-b{display:flex;align-items:center;gap:8px;background:var(--teal4);border:1px solid rgba(0,201,167,0.2);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.sec-b i{font-size:16px;color:var(--teal);flex-shrink:0}
+.sec-b p{font-size:11px;color:var(--teal3);line-height:1.5}
+.fs{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.fst{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--text);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.fst i{font-size:16px;color:var(--teal)}
+.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fg2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sc{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--surface2);border-radius:20px;font-size:11px;color:var(--text2);margin-right:5px;margin-bottom:5px}
+.sc i{font-size:10px;color:var(--text3);cursor:pointer}
+/* Tracking */
+.tl-grid{display:grid;grid-template-columns:1fr 280px;gap:18px}
+.mc{background:linear-gradient(135deg,#E8F0FE,#D2E3FC);border-radius:var(--r);min-height:380px;border:1px solid #BDD4F5;position:relative;overflow:hidden}
+.mg{position:absolute;inset:0;opacity:0.12;background-image:linear-gradient(var(--navy) 1px,transparent 1px),linear-gradient(90deg,var(--navy) 1px,transparent 1px);background-size:36px 36px}
+.mrh{position:absolute;top:50%;left:0;right:0;height:3px;background:rgba(255,255,255,0.7);transform:translateY(-50%)}
+.mrv{position:absolute;top:0;bottom:0;left:45%;width:2px;background:rgba(255,255,255,0.5)}
+.mbm{position:absolute;top:48%;left:38%;transform:translate(-50%,-50%)}
+.mbb{width:42px;height:42px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px rgba(0,201,167,0.18),0 4px 16px rgba(0,201,167,0.4)}
+.mbb i{font-size:20px;color:#fff}
+.mp{position:absolute;top:44%;right:22%;width:28px;height:28px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center}
+.mp i{font-size:12px;color:#fff;transform:rotate(45deg)}
+.mrp{position:absolute;top:50%;left:12%;right:28%;height:3px;background:var(--teal);transform:translateY(-50%);opacity:0.7;border-radius:2px}
+.mo{position:absolute;top:48%;left:11%;width:12px;height:12px;background:var(--teal);border-radius:50%;transform:translate(-50%,-50%);border:2px solid white}
+.mc-ctrl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:5px}
+.mc-btn{width:32px;height:32px;background:white;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.mc-btn i{font-size:14px;color:var(--navy2)}
+.mc-badge{position:absolute;bottom:12px;left:12px;background:white;border-radius:7px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--navy2);font-family:'Sora',sans-serif}
+.ts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tsc{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.tsv{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--teal)}
+.tsl{font-size:11px;color:var(--text3);margin-top:2px}
+.tl{padding:2px 0}
+.tli{display:flex;gap:12px;position:relative}
+.tli::before{content:'';position:absolute;left:14px;top:32px;bottom:-4px;width:2px;background:var(--border)}
+.tli:last-child::before{display:none}
+.tld{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:5px;z-index:1}
+.tl-done{background:var(--teal);color:#fff}
+.tl-cur{background:var(--gold);color:#fff;box-shadow:0 0 0 4px rgba(245,166,35,0.2)}
+.tl-up{background:var(--surface2);color:var(--text3)}
+.tld i{font-size:14px}
+.tli-inf{padding:4px 0 18px;flex:1}
+.tli-inf h4{font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--text)}
+.tli-inf p{font-size:11px;color:var(--text3);margin-top:1px}
+.tl-t{font-size:11px;color:var(--text3);margin-top:5px;margin-left:auto;white-space:nowrap;padding-top:6px}
+/* History */
+.hp-tabs{display:flex;gap:10px;margin-bottom:16px}
+/* Notif */
+.ni{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.ni:last-child{border-bottom:none}
+.ni-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ni-ic i{font-size:16px}
+.ni-ct h4{font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--text)}
+.ni-ct p{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.5}
+.ni-t{font-size:10px;color:var(--text4);margin-top:3px}
+.ni-dot{width:7px;height:7px;background:var(--teal);border-radius:50%;flex-shrink:0;margin-top:5px}
+/* Profile */
+.pro-lay{display:grid;grid-template-columns:240px 1fr;gap:20px}
+.pro-sb{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;height:fit-content;text-align:center}
+.big-av{width:72px;height:72px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:#fff}
+.pm-itm{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:all 0.18s;margin-bottom:2px;margin-top:2px}
+.pm-itm:hover{background:var(--surface)}
+.pm-itm.active{background:var(--teal4)}
+.pm-itm i{font-size:16px;color:var(--text3)}
+.pm-itm.active i{color:var(--teal)}
+.pm-itm span{font-size:12px;color:var(--text2);font-weight:500}
+.pm-itm.active span{color:var(--teal3);font-weight:600}
+/* Owner */
+.occ-bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:7px}
+.occ-f{height:100%;border-radius:3px;background:var(--teal)}
+.rev-bw{display:flex;flex-direction:column;gap:10px}
+.rbi{display:flex;flex-direction:column;gap:4px}
+.rbi .lr{display:flex;justify-content:space-between;font-size:12px}
+.rbi .lr span:first-child{color:var(--text2)}
+.rbi .lr span:last-child{font-weight:600;color:var(--text);font-family:'Sora',sans-serif}
+.rev-bar{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.rf{height:100%;border-radius:4px}
+/* Admin */
+.aa{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;margin-bottom:10px}
+.aa.danger{background:var(--red-light);border:1px solid #FBBEB9}
+.aa.success{background:var(--green-light);border:1px solid #A8DFC0}
+.aa.warning{background:var(--gold-light);border:1px solid #FAD89A}
+.aa i.ic{font-size:18px;flex-shrink:0;margin-top:1px}
+.aa.danger i.ic{color:var(--red)}
+.aa.success i.ic{color:var(--green)}
+.aa.warning i.ic{color:var(--gold2)}
+.aa-t{font-family:'Sora',sans-serif;font-size:12px;font-weight:700}
+.aa.danger .aa-t{color:var(--red)}
+.aa.success .aa-t{color:var(--green)}
+.aa.warning .aa-t{color:var(--gold2)}
+.aa-b{font-size:11px;color:var(--text2);margin-top:2px}
+/* Success */
+.suc-wrap{min-height:calc(100vh - 56px);background:var(--navy);display:flex;align-items:center;justify-content:center;padding:32px}
+.suc-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--r);padding:40px;text-align:center;max-width:520px;width:100%}
+.suc-ic{width:70px;height:70px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,201,167,0.4)}50%{box-shadow:0 0 0 14px rgba(0,201,167,0)}}
+.suc-ic i{font-size:34px;color:#fff}
+.tv{background:#fff;border-radius:var(--r);padding:22px;margin:22px 0;text-align:left;position:relative}
+.tn{position:absolute;width:20px;height:20px;background:var(--navy);border-radius:50%;top:50%;transform:translateY(-50%)}
+.tn.l{left:-10px}.tn.r{right:-10px}
+.td-line{border-top:2px dashed var(--border);margin:14px 0}
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pg.active{animation:fadeIn 0.22s ease}
+</style>
+
+<!-- LANDING -->
+<div id="landing-pg">
+  <nav class="l-nav">
+    <div class="l-logo"><div class="l-logo-ic"><i class="ti ti-bus"></i></div><span class="l-logo-t">SmartBus</span></div>
+    <div class="l-links"><a href="#">Routes</a><a href="#">Track Bus</a><a href="#">Bus Owners</a><a href="#">About</a></div>
+    <div class="l-acts">
+      <button class="btn btn-ow btn-sm" onclick="enterApp('passenger')">Sign In</button>
+      <button class="btn btn-p btn-sm" onclick="enterApp('passenger')">Get Started</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div>
+      <div class="hero-badge"><i class="ti ti-circle-filled" style="font-size:7px"></i> Live tracking across Sri Lanka</div>
+      <h1>Travel Smarter,<br>Arrive <span>On Time.</span></h1>
+      <p>Sri Lanka's most advanced bus booking platform. Search routes, book seats, track buses in real time and manage everything from one place.</p>
+      <div class="hero-acts">
+        <button class="btn btn-p" onclick="enterApp('passenger')"><i class="ti ti-search"></i> Search Buses</button>
+        <button class="btn btn-ow" onclick="enterApp('owner')"><i class="ti ti-steering-wheel"></i> Bus Owner Login</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">42K+</div><div class="lbl">Passengers Monthly</div></div>
+        <div class="hero-stat"><div class="num">280+</div><div class="lbl">Active Routes</div></div>
+        <div class="hero-stat"><div class="num">98%</div><div class="lbl">On-time Rate</div></div>
+        <div class="hero-stat"><div class="num">4.8★</div><div class="lbl">User Rating</div></div>
+      </div>
+    </div>
+    <div class="sw">
+      <h3><i class="ti ti-bus" style="font-size:16px;color:var(--teal)"></i> Find Your Bus</h3>
+      <div class="sw-ig"><label>From</label><div class="sw-inp"><i class="ti ti-map-pin"></i><span>Colombo Fort</span></div></div>
+      <div style="display:flex;justify-content:center;margin:-2px 0 6px"><div style="width:30px;height:30px;background:rgba(0,201,167,0.15);border:1px solid rgba(0,201,167,0.25);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="ti ti-arrows-up-down" style="font-size:14px;color:var(--teal)"></i></div></div>
+      <div class="sw-ig"><label>To</label><div class="sw-inp"><i class="ti ti-map-pin-filled" style="color:var(--red)"></i><span>Kandy Central</span></div></div>
+      <div class="sw-row" style="margin-top:12px">
+        <div class="sw-ig"><label>Date</label><div class="sw-inp"><i class="ti ti-calendar"></i><span>Today, 17 May</span></div></div>
+        <div class="sw-ig"><label>Passengers</label><div class="sw-inp"><i class="ti ti-users"></i><span>1 Passenger</span></div></div>
+      </div>
+      <button class="btn btn-p" style="width:100%;margin-top:16px;padding:13px;font-size:14px" onclick="enterApp('passenger')"><i class="ti ti-search"></i> Search Available Buses</button>
+      <p style="text-align:center;font-size:11px;color:rgba(255,255,255,0.3);margin-top:10px">Sinhala / English · All major payment methods</p>
+    </div>
+  </div>
+  <div class="feat-sec">
+    <div class="sec-hdr"><div class="sec-tag">Why SmartBus</div><h2>Everything You Need in One Platform</h2><p>Designed for passengers, operators, and administrators alike</p></div>
+    <div class="feat-grid">
+      <div class="fc"><div class="fc-ic fc-ic-t"><i class="ti ti-map-2"></i></div><h3>Real-Time GPS Tracking</h3><p>Track your bus live on Google Maps with accurate ETA and stop-by-stop progress updates.</p></div>
+      <div class="fc"><div class="fc-ic fc-ic-g"><i class="ti ti-armchair"></i></div><h3>Interactive Seat Selection</h3><p>Choose your preferred seat from a visual bus layout. See availability instantly before booking.</p></div>
+      <div class="fc"><div class="fc-ic fc-ic-t"><i class="ti ti-credit-card"></i></div><h3>Secure Multi-Payment</h3><p>Pay via Credit Card, Debit Card, PayPal, Mobile Wallet, or Bank Transfer — PCI DSS compliant.</p></div>
+      <div class="fc"><div class="fc-ic fc-ic-g"><i class="ti ti-qrcode"></i></div><h3>QR Code Tickets</h3><p>Receive a digital ticket by email and SMS. Scan at boarding for a smooth, paperless experience.</p></div>
+      <div class="fc"><div class="fc-ic fc-ic-t"><i class="ti ti-bell"></i></div><h3>Smart Notifications</h3><p>Real-time push alerts for booking confirmation, bus arrivals, delays, and payment status.</p></div>
+      <div class="fc"><div class="fc-ic fc-ic-r"><i class="ti ti-sos"></i></div><h3>Emergency SOS</h3><p>One-tap emergency alert system that notifies authorities and emergency contacts instantly.</p></div>
+    </div>
+  </div>
+  <div class="roles-sec">
+    <div class="sec-hdr"><div class="sec-tag">Built for Everyone</div><h2>Choose Your Role</h2><p>A tailored experience for every type of user on the platform</p></div>
+    <div class="roles-grid">
+      <div class="rc" onclick="enterApp('passenger')"><div class="rc-ic" style="background:rgba(0,201,167,0.15)"><i class="ti ti-user" style="font-size:26px;color:var(--teal)"></i></div><h3>Passenger</h3><p>Search & book buses, track routes, manage bookings, download receipts, and rate your experience.</p><button class="btn btn-ow btn-sm">Enter as Passenger →</button></div>
+      <div class="rc" onclick="enterApp('owner')"><div class="rc-ic" style="background:rgba(245,166,35,0.15)"><i class="ti ti-steering-wheel" style="font-size:26px;color:var(--gold)"></i></div><h3>Bus Operator</h3><p>Add routes, manage schedules, view bookings, update GPS location, and monitor earnings analytics.</p><button class="btn btn-ow btn-sm">Enter as Operator →</button></div>
+      <div class="rc" onclick="enterApp('admin')"><div class="rc-ic" style="background:rgba(231,76,60,0.15)"><i class="ti ti-shield-check" style="font-size:26px;color:var(--red)"></i></div><h3>Administrator</h3><p>Manage users, approve routes, monitor live buses, handle refunds, and view system analytics.</p><button class="btn btn-ow btn-sm">Enter as Admin →</button></div>
+    </div>
+  </div>
+  <div class="l-footer"><div style="display:flex;align-items:center;gap:10px"><div style="width:28px;height:28px;background:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center"><i class="ti ti-bus" style="font-size:14px;color:white"></i></div><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:white">SmartBus</span></div><p style="font-size:12px;color:rgba(255,255,255,0.28)">© 2024 SmartBus Sri Lanka · English / සිංහල</p><div style="display:flex;gap:16px"><a href="#" style="font-size:12px;color:rgba(255,255,255,0.35)">Privacy</a><a href="#" style="font-size:12px;color:rgba(255,255,255,0.35)">Terms</a><a href="#" style="font-size:12px;color:rgba(255,255,255,0.35)">Support</a></div></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-shell" style="display:none" class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-logo-icon"><i class="ti ti-bus"></i></div><div class="sb-logo-text"><h2>SmartBus</h2><p>Smart Transport Network</p></div></div>
+    <div style="padding:10px 10px 0"><div class="sb-role-sw"><div class="sb-role-tab" id="tab-p" onclick="switchRole('passenger')">Passenger</div><div class="sb-role-tab" id="tab-o" onclick="switchRole('owner')">Operator</div><div class="sb-role-tab" id="tab-a" onclick="switchRole('admin')">Admin</div></div></div>
+    <div id="nav-passenger">
+      <div class="sb-sec"><div class="sb-lbl">Main</div>
+        <div class="sb-item active" onclick="showPg('home-pg')"><i class="ti ti-home"></i><span>Dashboard</span></div>
+        <div class="sb-item" onclick="showPg('search-pg')"><i class="ti ti-search"></i><span>Search Buses</span></div>
+        <div class="sb-item" onclick="showPg('track-pg')"><i class="ti ti-map-2"></i><span>Live Tracking</span><span class="sb-badge">LIVE</span></div>
+        <div class="sb-item" onclick="showPg('hist-pg')"><i class="ti ti-receipt"></i><span>My Bookings</span></div>
+      </div>
+      <div class="sb-sec"><div class="sb-lbl">Account</div>
+        <div class="sb-item" onclick="showPg('notif-pg')"><i class="ti ti-bell"></i><span>Notifications</span><span class="sb-badge sb-badge-r">3</span></div>
+        <div class="sb-item" onclick="showPg('prof-pg')"><i class="ti ti-user-circle"></i><span>My Profile</span></div>
+        <div class="sb-item"><i class="ti ti-sos" style="color:var(--red)"></i><span style="color:var(--red)">Emergency SOS</span></div>
+      </div>
+    </div>
+    <div id="nav-owner" style="display:none">
+      <div class="sb-sec"><div class="sb-lbl">Operations</div>
+        <div class="sb-item active" onclick="showPg('owner-pg')"><i class="ti ti-dashboard"></i><span>Dashboard</span></div>
+        <div class="sb-item" onclick="showPg('addbus-pg')"><i class="ti ti-bus"></i><span>Add New Bus</span></div>
+        <div class="sb-item"><i class="ti ti-route"></i><span>Manage Routes</span></div>
+        <div class="sb-item"><i class="ti ti-gps"></i><span>GPS Location</span></div>
+      </div>
+      <div class="sb-sec"><div class="sb-lbl">Finance</div>
+        <div class="sb-item" onclick="showPg('earn-pg')"><i class="ti ti-chart-bar"></i><span>Earnings</span></div>
+        <div class="sb-item"><i class="ti ti-users"></i><span>Passenger Bookings</span></div>
+        <div class="sb-item"><i class="ti ti-bell"></i><span>Notifications</span><span class="sb-badge">5</span></div>
+      </div>
+    </div>
+    <div id="nav-admin" style="display:none">
+      <div class="sb-sec"><div class="sb-lbl">System</div>
+        <div class="sb-item active" onclick="showPg('admin-pg')"><i class="ti ti-dashboard"></i><span>Admin Dashboard</span></div>
+        <div class="sb-item"><i class="ti ti-users"></i><span>Manage Users</span></div>
+        <div class="sb-item"><i class="ti ti-bus"></i><span>Bus Approvals</span><span class="sb-badge sb-badge-r">3</span></div>
+        <div class="sb-item" onclick="showPg('track-pg')"><i class="ti ti-map-2"></i><span>Live Bus Monitor</span></div>
+      </div>
+      <div class="sb-sec"><div class="sb-lbl">Finance</div>
+        <div class="sb-item"><i class="ti ti-credit-card"></i><span>Payments & Refunds</span></div>
+        <div class="sb-item"><i class="ti ti-chart-pie"></i><span>Analytics</span></div>
+        <div class="sb-item"><i class="ti ti-shield"></i><span>Fraud Detection</span><span class="sb-badge sb-badge-r">!</span></div>
+      </div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user"><div class="sb-av" id="sb-av">KP</div><div><h4 id="sb-nm">Kasun Perera</h4><p id="sb-rl">Passenger</p></div></div>
+      <button class="btn btn-ow btn-sm" style="width:100%;margin-top:8px;justify-content:center" onclick="goLanding()"><i class="ti ti-logout"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="tb-search"><i class="ti ti-search"></i><input type="text" placeholder="Search routes, buses, destinations..."></div>
+      <div class="tb-acts">
+        <div class="tb-btn"><i class="ti ti-language"></i></div>
+        <div class="tb-btn"><i class="ti ti-moon"></i></div>
+        <div class="tb-btn" onclick="showPg('notif-pg')"><i class="ti ti-bell"></i><div class="tb-notif">3</div></div>
+        <div class="tb-user"><div class="tb-av" id="tb-av">KP</div><span style="font-size:12px;font-weight:600;color:var(--text)" id="tb-nm">Kasun Perera</span><i class="ti ti-chevron-down" style="font-size:12px;color:var(--text3)"></i></div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="pg active" id="home-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Welcome back, Kasun 👋</h1><p>Sunday, 17 May 2025 · Negombo, Sri Lanka</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="si si-t"><i class="ti ti-ticket"></i></div><div class="val">12</div><div class="lbl">Total Trips</div><div class="trend tu">▲ 3 this month</div></div>
+        <div class="stat-card"><div class="si si-g"><i class="ti ti-star"></i></div><div class="val">4.8</div><div class="lbl">Your Rating</div><div class="trend tu">Top 10% traveller</div></div>
+        <div class="stat-card"><div class="si si-gr"><i class="ti ti-coin"></i></div><div class="val">250</div><div class="lbl">Loyalty Points</div><div class="trend tu">▲ +50 this week</div></div>
+        <div class="stat-card"><div class="si si-r"><i class="ti ti-currency-rupee"></i></div><div class="val">LKR 650</div><div class="lbl">Pending Refund</div><div class="trend td">1 cancellation</div></div>
+      </div>
+      <div style="background:var(--navy);border-radius:var(--r);padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:16px;cursor:pointer" onclick="showPg('track-pg')">
+        <div style="width:46px;height:46px;background:rgba(0,201,167,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-bus" style="font-size:22px;color:var(--teal)"></i></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><span style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:white">Active Trip: Colombo Fort → Kandy Central</span><span style="background:rgba(0,201,167,0.2);border:1px solid rgba(0,201,167,0.35);color:var(--teal);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;font-family:'Sora',sans-serif"><i class="ti ti-circle-filled" style="font-size:7px"></i> LIVE</span></div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.5)">Bus NB-2341 · Seats 12, 13 · ETA 2h 15m · Currently at Pasyala</div>
+          <div style="margin-top:8px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px"><div style="height:4px;background:var(--teal);border-radius:2px;width:42%"></div></div>
+        </div>
+        <button class="btn btn-p btn-sm">Track Bus <i class="ti ti-arrow-right"></i></button>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct">Quick Search <button class="btn btn-p btn-xs" onclick="showPg('search-pg')">View All Buses</button></div>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);font-size:12px;color:var(--text2)"><i class="ti ti-map-pin" style="color:var(--teal)"></i>Colombo Fort</div>
+            <div style="flex:1;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);font-size:12px;color:var(--text2)"><i class="ti ti-map-pin-filled" style="color:var(--red)"></i>Kandy</div>
+          </div>
+          <button class="btn btn-p" style="width:100%;margin-bottom:14px" onclick="showPg('search-pg')"><i class="ti ti-search"></i> Search Buses</button>
+          <div class="ct" style="font-size:12px;margin-bottom:8px">Popular Routes</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            <div class="fpill active" onclick="showPg('search-pg')">Colombo → Kandy</div>
+            <div class="fpill" onclick="showPg('search-pg')">Colombo → Galle</div>
+            <div class="fpill" onclick="showPg('search-pg')">Negombo → Colombo</div>
+            <div class="fpill" onclick="showPg('search-pg')">Colombo → Matara</div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">Recent Bookings <button class="btn btn-out btn-xs" onclick="showPg('hist-pg')">View All</button></div>
+          <div class="tw"><table>
+            <thead><tr><th>Route</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong style="font-family:'Sora',sans-serif;font-size:12px">Colombo → Kandy</strong><br><span style="font-size:10px;color:var(--text3)">NB-2341 · Seats 12,13</span></td><td>16 May</td><td>LKR 1,800</td><td><span class="badge bg-t">Active</span></td></tr>
+              <tr><td><strong style="font-family:'Sora',sans-serif;font-size:12px">Negombo → Colombo</strong><br><span style="font-size:10px;color:var(--text3)">NC-5512 · Seat 5</span></td><td>10 May</td><td>LKR 350</td><td><span class="badge bg-n">Done</span></td></tr>
+              <tr><td><strong style="font-family:'Sora',sans-serif;font-size:12px">Colombo → Galle</strong><br><span style="font-size:10px;color:var(--text3)">CE-8820 · Seat 8</span></td><td>05 May</td><td>LKR 650</td><td><span class="badge bg-r">Cancelled</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="g3" style="margin-top:16px">
+        <div class="card" style="cursor:pointer" onclick="showPg('track-pg')"><div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;background:var(--teal4);border-radius:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-map-2" style="font-size:20px;color:var(--teal)"></i></div><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Live Bus Tracking</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Real-time GPS + ETA</div></div></div></div>
+        <div class="card" style="cursor:pointer" onclick="showPg('notif-pg')"><div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;background:var(--gold-light);border-radius:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-bell" style="font-size:20px;color:var(--gold)"></i></div><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Notifications</div><div style="font-size:11px;color:var(--text3);margin-top:1px">3 new alerts</div></div></div></div>
+        <div class="card" style="cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;background:var(--red-light);border-radius:10px;display:flex;align-items:center;justify-content:center"><i class="ti ti-sos" style="font-size:20px;color:var(--red)"></i></div><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Emergency SOS</div><div style="font-size:11px;color:var(--text3);margin-top:1px">Tap to alert contacts</div></div></div></div>
+      </div>
+    </div></div>
+
+    <!-- SEARCH -->
+    <div class="pg" id="search-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Search Buses</h1><p>Find and book available buses across Sri Lanka</p></div>
+      <div class="sh-hero">
+        <h2><i class="ti ti-search" style="color:var(--teal);font-size:18px;margin-right:6px"></i>Find Your Route</h2>
+        <div class="sf">
+          <div class="sfg"><label>From</label><div class="sfi"><i class="ti ti-map-pin"></i><input type="text" value="Colombo Fort" placeholder="Departure"></div></div>
+          <div class="sfg"><label>To</label><div class="sfi"><i class="ti ti-map-pin-filled" style="color:var(--red)"></i><input type="text" value="Kandy Central" placeholder="Destination"></div></div>
+          <div class="sfg"><label>Date</label><div class="sfi"><i class="ti ti-calendar"></i><input type="date" value="2025-05-17" style="color:white;width:110px"></div></div>
+          <div class="sfg"><label>Passengers</label><div class="sfi"><i class="ti ti-users"></i><select style="color:white;width:100px"><option>1 Passenger</option><option>2 Passengers</option></select></div></div>
+          <button class="btn btn-p" style="height:40px;align-self:flex-end"><i class="ti ti-search"></i> Search</button>
+        </div>
+      </div>
+      <div class="frow"><span style="font-size:12px;color:var(--text3);align-self:center">Filter:</span><div class="fpill active">All (12)</div><div class="fpill">AC (8)</div><div class="fpill">Non-AC</div><div class="fpill">Luxury</div><div class="fpill">Lowest Price</div><div class="fpill">Fastest</div><div class="fpill">Highest Rated</div></div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:12px">12 buses found · Colombo Fort → Kandy Central · 17 May 2025</p>
+      <div class="br" onclick="showPg('seats-pg')">
+        <div class="br-h"><div><div class="br-n">Royal Express</div><div class="br-s">Luxury AC · Bus NB-2341 · Contact: +94 77 123 4500</div></div><div style="display:flex;align-items:center;gap:8px"><div class="stars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-half-filled"></i><span style="font-size:11px;color:rgba(255,255,255,0.5);margin-left:3px">4.5 (284)</span></div><span class="badge bg-t">Filling Fast</span></div></div>
+        <div class="br-b"><div class="brt"><div class="t">06:30</div><div class="c">Colombo Fort</div></div><div class="brl"><div class="d">2h 30m</div><div class="brl-line"></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px"><span class="at"><i class="ti ti-wind"></i>AC</span><span class="at"><i class="ti ti-armchair"></i>Recliner</span><span class="at"><i class="ti ti-wifi"></i>WiFi</span><span class="at"><i class="ti ti-battery-charging-2"></i>USB</span></div></div><div class="brt"><div class="t">09:00</div><div class="c">Kandy Central</div></div><div class="br-pr"><div class="p">LKR 850</div><div class="ps">per seat</div><div class="se"><i class="ti ti-armchair"></i>8 seats left</div><div style="margin-top:8px"><button class="btn btn-p btn-sm" onclick="showPg('seats-pg')">Select Seats</button></div></div></div>
+      </div>
+      <div class="br" onclick="showPg('seats-pg')">
+        <div class="br-h" style="background:var(--navy3)"><div><div class="br-n">Kandy Liner</div><div class="br-s">Semi-Luxury AC · Bus NC-5512 · Contact: +94 71 456 7890</div></div><div style="display:flex;align-items:center;gap:8px"><div class="stars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star" style="color:rgba(245,166,35,0.3)"></i><span style="font-size:11px;color:rgba(255,255,255,0.5);margin-left:3px">4.0 (193)</span></div><span class="badge bg-gr">On Time</span></div></div>
+        <div class="br-b"><div class="brt"><div class="t">07:15</div><div class="c">Colombo Fort</div></div><div class="brl"><div class="d">3h 00m</div><div class="brl-line"></div><div style="display:flex;gap:5px;margin-top:4px"><span class="at"><i class="ti ti-wind"></i>AC</span><span class="at"><i class="ti ti-device-tv"></i>TV</span><span class="at"><i class="ti ti-battery-charging-2"></i>USB</span></div></div><div class="brt"><div class="t">10:15</div><div class="c">Kandy Central</div></div><div class="br-pr"><div class="p">LKR 650</div><div class="ps">per seat</div><div class="se"><i class="ti ti-armchair"></i>22 seats left</div><div style="margin-top:8px"><button class="btn btn-p btn-sm">Select Seats</button></div></div></div>
+      </div>
+      <div class="br" onclick="showPg('seats-pg')">
+        <div class="br-h" style="background:#1C3B6A"><div><div class="br-n">Hill Country Express</div><div class="br-s">Non-AC · Bus CE-8820 · Contact: +94 76 789 0123</div></div><div style="display:flex;align-items:center;gap:8px"><div class="stars"><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star" style="color:rgba(245,166,35,0.3)"></i><i class="ti ti-star" style="color:rgba(245,166,35,0.3)"></i><span style="font-size:11px;color:rgba(255,255,255,0.5);margin-left:3px">3.2 (78)</span></div><span class="badge bg-gd">Slight Delay</span></div></div>
+        <div class="br-b"><div class="brt"><div class="t">08:00</div><div class="c">Colombo Fort</div></div><div class="brl"><div class="d">3h 45m</div><div class="brl-line"></div><div style="margin-top:4px"><span class="at">Non-AC</span></div></div><div class="brt"><div class="t">11:45</div><div class="c">Kandy Central</div></div><div class="br-pr"><div class="p">LKR 350</div><div class="ps">per seat</div><div class="se"><i class="ti ti-armchair"></i>41 seats left</div><div style="margin-top:8px"><button class="btn btn-p btn-sm">Select Seats</button></div></div></div>
+      </div>
+    </div></div>
+
+    <!-- SEATS -->
+    <div class="pg" id="seats-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Select Your Seats</h1><p>Royal Express · NB-2341 · Colombo Fort → Kandy Central · 17 May 2025</p></div>
+      <div class="smw">
+        <div><div class="bv"><div class="bn"><i class="ti ti-steering-wheel" style="font-size:18px;color:var(--teal)"></i></div><div class="bb">
+          <div class="sleg"><div class="li"><div class="ld la"></div>Available</div><div class="li"><div class="ld ls"></div>Selected</div><div class="li"><div class="ld lb"></div>Booked</div></div>
+          <p style="text-align:center;font-size:11px;color:var(--text3);margin-bottom:12px">Click to select · Max 6 seats per booking</p>
+          <div class="sgrid" id="wsg"></div>
+        </div></div></div>
+        <div class="bsp">
+          <div class="ct">Booking Summary</div>
+          <div style="background:var(--navy);border-radius:10px;padding:14px;margin-bottom:14px"><div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:white;margin-bottom:3px">Royal Express</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">Colombo Fort → Kandy Central</div><div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px">17 May · 06:30 → 09:00</div></div>
+          <div class="os-r"><span>Selected Seats</span><strong id="ws-s">—</strong></div>
+          <div class="os-r"><span>Price per Seat</span><strong>LKR 850</strong></div>
+          <div class="os-r"><span>Service Fee</span><strong>LKR 50</strong></div>
+          <div class="os-r os-tot"><span style="font-family:'Sora',sans-serif;font-weight:700;color:var(--text)">Total</span><strong id="ws-t" style="color:var(--teal);font-size:16px">LKR 0</strong></div>
+          <button class="btn btn-p" style="width:100%;margin-top:16px;padding:12px" onclick="showPg('pay-pg')"><i class="ti ti-lock"></i> Proceed to Payment</button>
+          <button class="btn btn-out" style="width:100%;margin-top:8px;padding:10px" onclick="showPg('search-pg')">← Back to Results</button>
+          <div style="text-align:center;margin-top:12px;font-size:11px;color:var(--text3)"><i class="ti ti-shield-check" style="font-size:12px;color:var(--teal)"></i> 256-bit SSL Encryption</div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- PAYMENT -->
+    <div class="pg" id="pay-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Secure Payment</h1><p>Complete your booking · All transactions are encrypted</p></div>
+      <div class="pay-g">
+        <div>
+          <div class="fs"><div class="fst"><i class="ti ti-credit-card"></i>Payment Method</div>
+            <div class="pmg">
+              <div class="pm active" onclick="selP(this)"><i class="ti ti-credit-card"></i><span>Credit Card</span></div>
+              <div class="pm" onclick="selP(this)"><i class="ti ti-brand-paypal" style="color:#003087"></i><span>PayPal</span></div>
+              <div class="pm" onclick="selP(this)"><i class="ti ti-device-mobile"></i><span>Mobile Wallet</span></div>
+              <div class="pm" onclick="selP(this)"><i class="ti ti-building-bank"></i><span>Bank Transfer</span></div>
+            </div>
+            <div class="sec-b"><i class="ti ti-shield-check"></i><p>Your payment is secured with 256-bit SSL encryption. PCI DSS Level 1 compliant. Card details are never stored.</p></div>
+            <div class="fg"><label>Cardholder Name</label><input class="fi" type="text" placeholder="Kasun Perera"></div>
+            <div class="fg"><label>Card Number</label><input class="fi" type="text" placeholder="1234  5678  9012  3456"></div>
+            <div class="r2"><div class="fg"><label>Expiry Date</label><input class="fi" type="text" placeholder="MM / YY"></div><div class="fg"><label>CVV</label><input class="fi" type="text" placeholder="•••"></div></div>
+            <div class="fg"><label>Billing Address</label><input class="fi" type="text" placeholder="Negombo, Western Province, Sri Lanka"></div>
+          </div>
+          <div class="fs"><div class="fst"><i class="ti ti-mail"></i>Receipt Delivery</div>
+            <div class="fg"><label>Email for Receipt</label><input class="fi" type="email" value="kasun@email.com"></div>
+            <div class="fg" style="margin-bottom:0"><label>SMS Number</label><input class="fi" type="text" value="+94 77 123 4567"></div>
+          </div>
+        </div>
+        <div class="os">
+          <div class="ct">Order Summary</div>
+          <div style="background:var(--navy);border-radius:10px;padding:14px;margin-bottom:14px"><div style="font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:white">Colombo Fort → Kandy</div><div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px">Royal Express · 17 May · 06:30 AM</div><div style="display:flex;gap:6px;margin-top:8px"><span style="background:rgba(0,201,167,0.2);color:var(--teal);font-size:10px;padding:2px 9px;border-radius:20px;font-family:'Sora',sans-serif;font-weight:600">Seats 12, 13</span><span style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);font-size:10px;padding:2px 9px;border-radius:20px;font-family:'Sora',sans-serif;font-weight:600">2 Adults</span></div></div>
+          <div class="os-r"><span>2 × LKR 850</span><strong>LKR 1,700</strong></div>
+          <div class="os-r"><span>Service Fee</span><strong>LKR 100</strong></div>
+          <div class="os-r"><span>GST (0%)</span><strong>LKR 0</strong></div>
+          <div class="os-r os-tot"><span style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px">Total</span><strong style="color:var(--teal);font-size:18px">LKR 1,800</strong></div>
+          <button class="btn btn-p" style="width:100%;margin-top:16px;padding:13px;font-size:14px" onclick="showPg('suc-pg')"><i class="ti ti-lock"></i> Pay LKR 1,800 Securely</button>
+          <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--text3)">By proceeding you agree to our <a href="#" style="color:var(--teal)">Terms</a></div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;opacity:0.5"><i class="ti ti-brand-visa" style="font-size:24px;color:var(--text3)"></i><i class="ti ti-brand-mastercard" style="font-size:24px;color:var(--text3)"></i><i class="ti ti-brand-paypal" style="font-size:24px;color:var(--text3)"></i></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- SUCCESS -->
+    <div class="pg" id="suc-pg"><div class="suc-wrap"><div class="suc-card">
+      <div class="suc-ic"><i class="ti ti-check"></i></div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:white;margin-bottom:6px">Booking Confirmed!</h2>
+      <p style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:22px">Receipt sent to kasun@email.com · SMS sent to +94 77 123 4567</p>
+      <div class="tv">
+        <div class="tn l"></div><div class="tn r"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px"><div><div style="font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:var(--text)">Royal Express</div><div style="font-size:11px;color:var(--text3)">Bus NB-2341 · Luxury AC</div></div><span class="badge bg-gr" style="font-size:11px"><i class="ti ti-check"></i>Paid · LKR 1,800</span></div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px">
+          <div><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text)">06:30</div><div style="font-size:11px;color:var(--text3)">Colombo Fort</div></div>
+          <div style="text-align:center"><div style="font-size:10px;color:var(--text3)">2h 30m</div><div style="width:70px;height:2px;background:var(--teal);margin:5px auto;position:relative"><div style="position:absolute;top:50%;right:0;transform:translate(50%,-50%)"><i class="ti ti-bus" style="font-size:12px;color:var(--teal)"></i></div></div></div>
+          <div style="text-align:right"><div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--text)">09:00</div><div style="font-size:11px;color:var(--text3)">Kandy Central</div></div>
+        </div>
+        <div class="td-line"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+          <div><div style="font-size:10px;color:var(--text3)">DATE</div><div style="font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--text)">17 May 2025</div></div>
+          <div><div style="font-size:10px;color:var(--text3)">SEATS</div><div style="font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--teal)">12 & 13</div></div>
+          <div><div style="font-size:10px;color:var(--text3)">BOOKING ID</div><div style="font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:var(--text)">SB-4821</div></div>
+        </div>
+        <div style="text-align:center"><div id="tqr" style="display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;width:100px;height:100px"></div><div style="font-size:10px;color:var(--text3);margin-top:5px">Scan QR code at boarding</div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-p btn-sm" onclick="showPg('track-pg')"><i class="ti ti-map-2"></i> Track My Bus</button>
+        <button class="btn btn-ow btn-sm"><i class="ti ti-download"></i> Download PDF</button>
+        <button class="btn btn-ow btn-sm" onclick="showPg('home-pg')"><i class="ti ti-home"></i> Home</button>
+      </div>
+    </div></div></div>
+
+    <!-- TRACKING -->
+    <div class="pg" id="track-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Live Bus Tracking</h1><p>Bus NB-2341 · Royal Express · <span style="color:var(--teal);font-weight:600"><i class="ti ti-circle-filled" style="font-size:9px"></i> Moving at 62 km/h</span></p></div>
+      <div class="ts"><div class="tsc"><div class="tsv">2h 15m</div><div class="tsl">Estimated Arrival</div></div><div class="tsc"><div class="tsv">78 km</div><div class="tsl">Distance Remaining</div></div><div class="tsc"><div class="tsv">62 km/h</div><div class="tsl">Current Speed</div></div></div>
+      <div class="tl-grid">
+        <div>
+          <div class="mc">
+            <div class="mg"></div><div class="mrh"></div><div class="mrv"></div><div class="mrp"></div><div class="mo"></div>
+            <div class="mbm"><div class="mbb"><i class="ti ti-bus"></i></div></div>
+            <div class="mp"><i class="ti ti-map-pin"></i></div>
+            <div style="position:absolute;top:14px;left:14px;background:rgba(10,22,40,0.85);border-radius:10px;padding:10px 14px"><div style="font-family:'Sora',sans-serif;font-size:12px;font-weight:600;color:white;margin-bottom:2px">Colombo Fort → Kandy</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">Bus NB-2341 · Currently at Pasyala</div></div>
+            <div class="mc-ctrl"><div class="mc-btn"><i class="ti ti-plus"></i></div><div class="mc-btn"><i class="ti ti-minus"></i></div><div class="mc-btn"><i class="ti ti-current-location"></i></div></div>
+            <div class="mc-badge"><i class="ti ti-map-2" style="font-size:12px;color:var(--teal);margin-right:4px"></i>Google Maps · Live GPS</div>
+          </div>
+          <div class="card" style="margin-top:14px"><div class="ct">Share Location</div><div style="display:flex;gap:8px"><button class="btn btn-out btn-sm"><i class="ti ti-share"></i> Share with Family</button><button class="btn btn-out btn-sm"><i class="ti ti-sos" style="color:var(--red)"></i> Emergency SOS</button><button class="btn btn-out btn-sm"><i class="ti ti-message-circle"></i> Contact Driver</button></div></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px"><div class="ct">Route Timeline</div>
+            <div class="tl">
+              <div class="tli"><div class="tld tl-done"><i class="ti ti-check"></i></div><div class="tli-inf"><h4>Colombo Fort</h4><p>Departed on time</p></div><div class="tl-t">06:30</div></div>
+              <div class="tli"><div class="tld tl-done"><i class="ti ti-check"></i></div><div class="tli-inf"><h4>Kadawatha</h4><p>Stop completed</p></div><div class="tl-t">07:05</div></div>
+              <div class="tli"><div class="tld tl-cur"><i class="ti ti-bus"></i></div><div class="tli-inf"><h4 style="color:var(--gold)">Pasyala (Now)</h4><p style="color:var(--gold)">In transit — on track</p></div><div class="tl-t" style="color:var(--gold)">~08:10</div></div>
+              <div class="tli"><div class="tld tl-up"><i class="ti ti-map-pin"></i></div><div class="tli-inf"><h4>Ambepussa</h4><p>Upcoming stop</p></div><div class="tl-t">08:30</div></div>
+              <div class="tli"><div class="tld tl-up"><i class="ti ti-flag"></i></div><div class="tli-inf"><h4>Kandy Central</h4><p>Final destination</p></div><div class="tl-t">09:00</div></div>
+            </div>
+          </div>
+          <div class="card"><div class="ct">Bus Info</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Bus Number</span><strong>NB-2341</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Driver</span><strong>A. Bandara</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Contact</span><strong style="color:var(--teal)">+94 77 123 4500</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Occupancy</span><strong>44/44 seats</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--text3)">Next Stop</span><strong>Ambepussa</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- HISTORY -->
+    <div class="pg" id="hist-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>My Bookings</h1><p>View and manage all your trip history</p></div>
+      <div style="display:flex;gap:10px;margin-bottom:16px"><div class="fpill active">All (12)</div><div class="fpill">Upcoming (1)</div><div class="fpill">Completed (9)</div><div class="fpill">Cancelled (2)</div></div>
+      <div class="card"><div class="ct">All Bookings <button class="btn btn-out btn-xs"><i class="ti ti-download"></i> Export All</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Booking ID</th><th>Route</th><th>Date</th><th>Bus</th><th>Seats</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><strong style="font-family:'Sora',sans-serif;font-size:11px">SB-20250517-4821</strong></td><td>Colombo Fort → Kandy</td><td>17 May</td><td>NB-2341</td><td>12, 13</td><td><strong style="color:var(--teal)">LKR 1,800</strong></td><td><span class="badge bg-t">Active</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-p btn-xs" onclick="showPg('track-pg')">Track</button><button class="btn btn-out btn-xs">Ticket</button></div></td></tr>
+            <tr><td><strong style="font-family:'Sora',sans-serif;font-size:11px">SB-20250510-3301</strong></td><td>Negombo → Colombo</td><td>10 May</td><td>NC-5512</td><td>5</td><td><strong>LKR 350</strong></td><td><span class="badge bg-n">Done</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-out btn-xs"><i class="ti ti-download"></i></button><button class="btn btn-out btn-xs" style="color:var(--gold);border-color:var(--gold)"><i class="ti ti-star"></i></button></div></td></tr>
+            <tr><td><strong style="font-family:'Sora',sans-serif;font-size:11px">SB-20250505-2208</strong></td><td>Colombo → Galle</td><td>05 May</td><td>CE-8820</td><td>8</td><td><strong style="color:var(--red)">LKR 650 ↩</strong></td><td><span class="badge bg-r">Cancelled</span></td><td><button class="btn btn-out btn-xs">Refund Status</button></td></tr>
+            <tr><td><strong style="font-family:'Sora',sans-serif;font-size:11px">SB-20250425-1140</strong></td><td>Colombo → Kandy</td><td>25 Apr</td><td>NB-2341</td><td>22</td><td><strong>LKR 850</strong></td><td><span class="badge bg-n">Done</span></td><td><div style="display:flex;gap:5px"><button class="btn btn-out btn-xs"><i class="ti ti-download"></i></button><button class="btn btn-out btn-xs" style="color:var(--gold);border-color:var(--gold)"><i class="ti ti-star"></i></button></div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="pg" id="notif-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Notifications</h1><p>3 unread notifications</p></div>
+      <div class="card"><div class="ct">Recent Alerts <button class="btn btn-out btn-xs">Mark All Read</button></div>
+        <div class="ni"><div class="ni-ic" style="background:var(--teal4)"><i class="ti ti-check" style="color:var(--teal)"></i></div><div class="ni-ct"><h4>Booking Confirmed — SB-4821</h4><p>Your booking for Colombo → Kandy on 17 May confirmed. Bus NB-2341, Seats 12 & 13.</p><div class="ni-t">Just now</div></div><div class="ni-dot"></div></div>
+        <div class="ni"><div class="ni-ic" style="background:var(--gold-light)"><i class="ti ti-bus" style="color:var(--gold)"></i></div><div class="ni-ct"><h4>Bus NB-2341 Arriving in 30 Minutes</h4><p>Your bus will arrive at Kandy Central in approximately 30 minutes. Please be at the stop.</p><div class="ni-t">2 hours ago</div></div><div class="ni-dot"></div></div>
+        <div class="ni"><div class="ni-ic" style="background:var(--green-light)"><i class="ti ti-credit-card" style="color:var(--green)"></i></div><div class="ni-ct"><h4>Payment Successful — LKR 1,800</h4><p>Payment of LKR 1,800 processed via Credit Card ending in 3456. Receipt sent to your email.</p><div class="ni-t">3 hours ago</div></div><div class="ni-dot"></div></div>
+        <div class="ni"><div class="ni-ic" style="background:var(--red-light)"><i class="ti ti-alert-triangle" style="color:var(--red)"></i></div><div class="ni-ct"><h4>Booking SB-2208 Cancelled</h4><p>Your booking for Colombo → Galle was cancelled. Refund of LKR 650 initiated.</p><div class="ni-t">11 May</div></div></div>
+      </div>
+    </div></div>
+
+    <!-- PROFILE -->
+    <div class="pg" id="prof-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>My Profile</h1><p>Manage your account settings and preferences</p></div>
+      <div class="pro-lay">
+        <div class="pro-sb"><div class="big-av">KP</div><div style="font-family:'Sora',sans-serif;font-size:15px;font-weight:700">Kasun Perera</div><div style="font-size:12px;color:var(--text3);margin-top:2px">kasun@email.com</div><div style="font-size:12px;color:var(--text3)">+94 77 123 4567</div><div style="display:flex;justify-content:center;gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)"><div style="text-align:center"><div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700">12</div><div style="font-size:10px;color:var(--text3)">Trips</div></div><div style="text-align:center"><div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--teal)">4.8</div><div style="font-size:10px;color:var(--text3)">Rating</div></div><div style="text-align:center"><div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--gold)">250</div><div style="font-size:10px;color:var(--text3)">Points</div></div></div>
+          <div style="margin-top:16px;text-align:left">
+            <div class="pm-itm active"><i class="ti ti-user"></i><span>Personal Info</span></div>
+            <div class="pm-itm"><i class="ti ti-credit-card"></i><span>Payment Methods</span></div>
+            <div class="pm-itm"><i class="ti ti-bell"></i><span>Notifications</span></div>
+            <div class="pm-itm"><i class="ti ti-language"></i><span>Language</span></div>
+            <div class="pm-itm"><i class="ti ti-moon"></i><span>Dark Mode</span></div>
+            <div class="pm-itm"><i class="ti ti-shield"></i><span>Security</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="fs"><div class="fst"><i class="ti ti-user"></i>Personal Information</div>
+            <div class="fg2"><div class="fg"><label>First Name</label><input class="fi" value="Kasun"></div><div class="fg"><label>Last Name</label><input class="fi" value="Perera"></div></div>
+            <div class="fg2"><div class="fg"><label>Email Address</label><input class="fi" value="kasun@email.com"></div><div class="fg"><label>Phone Number</label><input class="fi" value="+94 77 123 4567"></div></div>
+            <div class="fg"><label>Home Address</label><input class="fi" value="Negombo, Western Province, Sri Lanka"></div>
+            <div class="fg2"><div class="fg"><label>Language</label><select class="fi"><option>English</option><option>සිංහල (Sinhala)</option></select></div><div class="fg"><label>Preferred Bus Type</label><select class="fi"><option>No Preference</option><option>AC only</option><option>Luxury</option></select></div></div>
+            <button class="btn btn-p btn-sm"><i class="ti ti-check"></i> Save Changes</button>
+          </div>
+          <div class="fs"><div class="fst"><i class="ti ti-credit-card"></i>Saved Payment Methods</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--teal);border-radius:10px;margin-bottom:10px;background:var(--teal4)"><i class="ti ti-credit-card" style="font-size:22px;color:var(--teal)"></i><div style="flex:1"><div style="font-family:'Sora',sans-serif;font-size:12px;font-weight:700">Visa ···· 3456</div><div style="font-size:11px;color:var(--text3)">Expires 12/26 · Default</div></div><span class="badge bg-t">Default</span></div>
+            <button class="btn btn-out btn-sm"><i class="ti ti-plus"></i> Add Payment Method</button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- OWNER -->
+    <div class="pg" id="owner-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Operator Dashboard</h1><p>Roshan Transport Pvt Ltd · 4 Active Buses</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="si si-t"><i class="ti ti-bus"></i></div><div class="val">4</div><div class="lbl">Active Buses</div><div class="trend tu">▲ +1 this month</div></div>
+        <div class="stat-card"><div class="si si-g"><i class="ti ti-ticket"></i></div><div class="val">128</div><div class="lbl">Today's Bookings</div><div class="trend tu">▲ 18% vs yesterday</div></div>
+        <div class="stat-card"><div class="si si-gr"><i class="ti ti-currency-rupee"></i></div><div class="val">94.2K</div><div class="lbl">Monthly Revenue</div><div class="trend tu">▲ 12% vs last month</div></div>
+        <div class="stat-card"><div class="si si-r"><i class="ti ti-user-x"></i></div><div class="val">3</div><div class="lbl">Cancellations</div><div class="trend td">2 refunds pending</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card"><div class="ct">Active Routes Today <button class="btn btn-p btn-xs" onclick="showPg('addbus-pg')"><i class="ti ti-plus"></i> Add Route</button></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:7px"><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Colombo → Kandy</div><div style="font-size:11px;color:var(--text3)">Royal Express · NB-2341</div></div><span class="badge bg-gr">Running</span></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--text3)">Occupancy</span><span style="font-family:'Sora',sans-serif;font-weight:700;color:var(--teal)">36/44 (82%)</span></div><div class="occ-bar"><div class="occ-f" style="width:82%"></div></div></div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:7px"><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Colombo → Galle</div><div style="font-size:11px;color:var(--text3)">Sea Breeze · NC-5512</div></div><span class="badge bg-gd">Boarding</span></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--text3)">Occupancy</span><span style="font-family:'Sora',sans-serif;font-weight:700;color:var(--gold)">28/44 (64%)</span></div><div class="occ-bar"><div class="occ-f" style="width:64%;background:var(--gold)"></div></div></div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:14px"><div style="display:flex;justify-content:space-between;margin-bottom:7px"><div><div style="font-family:'Sora',sans-serif;font-size:13px;font-weight:700">Negombo → Colombo</div><div style="font-size:11px;color:var(--text3)">City Connect · CE-8820</div></div><span class="badge bg-t">On Time</span></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="color:var(--text3)">Occupancy</span><span style="font-family:'Sora',sans-serif;font-weight:700;color:var(--teal)">19/24 (79%)</span></div><div class="occ-bar"><div class="occ-f" style="width:79%"></div></div></div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">Recent Passenger Bookings</div>
+          <div class="tw"><table>
+            <thead><tr><th>Passenger</th><th>Route</th><th>Seats</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong style="font-size:12px">Priya Silva</strong><br><span style="font-size:10px;color:var(--text3)">+94 71 234 5678</span></td><td>Colombo → Kandy</td><td>12, 13</td><td>LKR 1,700</td><td><span class="badge bg-gr">Paid</span></td></tr>
+              <tr><td><strong style="font-size:12px">Amal Fernando</strong><br><span style="font-size:10px;color:var(--text3)">+94 77 345 6789</span></td><td>Colombo → Galle</td><td>8</td><td>LKR 650</td><td><span class="badge bg-t">Processing</span></td></tr>
+              <tr><td><strong style="font-size:12px">Nimal Bandara</strong><br><span style="font-size:10px;color:var(--text3)">+94 76 456 7890</span></td><td>Negombo → Colombo</td><td>3, 4</td><td>LKR 700</td><td><span class="badge bg-gr">Paid</span></td></tr>
+              <tr><td><strong style="font-size:12px">Sachini Perera</strong><br><span style="font-size:10px;color:var(--text3)">+94 75 567 8901</span></td><td>Colombo → Kandy</td><td>5</td><td>LKR 850</td><td><span class="badge bg-r">Cancelled</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+      <div class="card"><div class="ct">Revenue This Week <button class="btn btn-out btn-xs" onclick="showPg('earn-pg')">Full Analytics →</button></div>
+        <div style="display:flex;align-items:flex-end;gap:5px;height:90px;margin-bottom:5px">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:45%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;opacity:0.6;min-height:28px"></div><div style="font-size:9px;color:var(--text3)">Mon</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:60%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;opacity:0.7;min-height:38px"></div><div style="font-size:9px;color:var(--text3)">Tue</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:80%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;opacity:0.8;min-height:52px"></div><div style="font-size:9px;color:var(--text3)">Wed</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:55%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;opacity:0.65;min-height:36px"></div><div style="font-size:9px;color:var(--text3)">Thu</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:90%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;min-height:62px"></div><div style="font-size:9px;color:var(--text3)">Fri</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:100%;width:100%;background:var(--teal);border-radius:3px 3px 0 0;min-height:70px;border:2px solid var(--teal3)"></div><div style="font-size:9px;color:var(--teal);font-weight:600">Sat</div></div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="height:20%;width:100%;background:var(--border);border-radius:3px 3px 0 0;min-height:14px"></div><div style="font-size:9px;color:var(--text3)">Sun</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- ADD BUS -->
+    <div class="pg" id="addbus-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Add New Bus Route</h1><p>Complete all details. Routes require admin approval before going live.</p></div>
+      <div class="fs"><div class="fst"><i class="ti ti-bus"></i>Bus Information</div>
+        <div class="fg3"><div class="fg"><label>Route Number</label><input class="fi" placeholder="ROUTE-001"></div><div class="fg"><label>Bus Name</label><input class="fi" placeholder="Royal Express"></div><div class="fg"><label>Bus Number Plate</label><input class="fi" placeholder="NB-2341"></div></div>
+        <div class="fg3"><div class="fg"><label>Contact Person</label><input class="fi" placeholder="A. Bandara"></div><div class="fg"><label>Contact Mobile</label><input class="fi" placeholder="+94 77 XXX XXXX"></div><div class="fg"><label>Bus Type</label><select class="fi"><option>Luxury AC</option><option>Semi-Luxury AC</option><option>Non-AC</option><option>Mini Bus</option></select></div></div>
+        <div class="fg3"><div class="fg"><label>Total Seats</label><input class="fi" type="number" placeholder="44"></div><div class="fg"><label>Bus Model</label><input class="fi" placeholder="2022 Volvo 9400"></div><div class="fg"><label>Amenities</label><select class="fi"><option>WiFi, USB, Entertainment</option></select></div></div>
+      </div>
+      <div class="fs"><div class="fst"><i class="ti ti-route"></i>Route & Stops</div>
+        <div class="fg2" style="margin-bottom:14px"><div class="fg"><label>Starting Location</label><input class="fi" placeholder="Colombo Fort"></div><div class="fg"><label>Final Destination</label><input class="fi" placeholder="Kandy Central"></div></div>
+        <div class="fg"><label>Bus Stops (in order)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;padding:10px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);min-height:44px">
+            <div class="sc">Colombo Fort <i class="ti ti-x"></i></div><div class="sc">Kadawatha <i class="ti ti-x"></i></div><div class="sc">Ambepussa <i class="ti ti-x"></i></div><div class="sc">Kandy Central <i class="ti ti-x"></i></div>
+            <input style="border:none;outline:none;background:transparent;font-size:12px;color:var(--text2);min-width:120px" placeholder="+ Add stop...">
+          </div>
+        </div>
+      </div>
+      <div class="fs"><div class="fst"><i class="ti ti-clock"></i>Schedule & Pricing</div>
+        <div class="fg3"><div class="fg"><label>Departure Time</label><input class="fi" type="time" value="06:30"></div><div class="fg"><label>Arrival Time</label><input class="fi" type="time" value="09:00"></div><div class="fg"><label>Operating Days</label><select class="fi"><option>Daily</option><option>Weekdays Only</option><option>Weekends Only</option></select></div></div>
+        <div class="fg2"><div class="fg"><label>Base Ticket Price (LKR)</label><input class="fi" type="number" placeholder="850"></div><div class="fg"><label>Pricing Model</label><select class="fi"><option>Fixed Price</option><option>Per KM Rate</option><option>Zone-Based</option></select></div></div>
+      </div>
+      <div style="display:flex;gap:10px"><button class="btn btn-p" style="padding:12px 24px;font-size:14px"><i class="ti ti-send"></i> Submit for Admin Approval</button><button class="btn btn-out" style="padding:12px 24px">Save as Draft</button></div>
+    </div></div>
+
+    <!-- EARNINGS -->
+    <div class="pg" id="earn-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Earnings Analytics</h1><p>Roshan Transport Pvt Ltd · May 2025</p></div>
+      <div style="background:var(--navy);border-radius:var(--r);padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px">
+        <div style="border-right:1px solid rgba(255,255,255,0.1);padding-right:20px"><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px">TOTAL REVENUE</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--teal)">LKR 94,200</div><div style="font-size:11px;color:var(--green);margin-top:3px">▲ +12% vs last month</div></div>
+        <div style="border-right:1px solid rgba(255,255,255,0.1);padding-right:20px"><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px">TOTAL TRIPS</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:white">248</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px">Across 4 routes</div></div>
+        <div style="border-right:1px solid rgba(255,255,255,0.1);padding-right:20px"><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px">PASSENGERS</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:white">4,820</div><div style="font-size:11px;color:var(--green);margin-top:3px">▲ 8% growth</div></div>
+        <div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px">AVG OCCUPANCY</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--gold)">82%</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px">Target: 85%</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card"><div class="ct">Revenue by Route</div><div class="rev-bw"><div class="rbi"><div class="lr"><span>Colombo → Kandy</span><span>LKR 48,400</span></div><div class="rev-bar"><div class="rf" style="width:78%;background:var(--teal)"></div></div></div><div class="rbi"><div class="lr"><span>Colombo → Galle</span><span>LKR 32,100</span></div><div class="rev-bar"><div class="rf" style="width:52%;background:var(--teal2)"></div></div></div><div class="rbi"><div class="lr"><span>Negombo → Colombo</span><span>LKR 13,700</span></div><div class="rev-bar"><div class="rf" style="width:22%;background:var(--gold)"></div></div></div></div></div>
+        <div class="card"><div class="ct">Payment Method Split</div><div class="rev-bw"><div class="rbi"><div class="lr"><span>Credit/Debit Card</span><span>58%</span></div><div class="rev-bar"><div class="rf" style="width:58%;background:var(--teal)"></div></div></div><div class="rbi"><div class="lr"><span>Mobile Wallet</span><span>24%</span></div><div class="rev-bar"><div class="rf" style="width:24%;background:var(--gold)"></div></div></div><div class="rbi"><div class="lr"><span>PayPal</span><span>12%</span></div><div class="rev-bar"><div class="rf" style="width:12%;background:#003087"></div></div></div><div class="rbi"><div class="lr"><span>Bank Transfer</span><span>6%</span></div><div class="rev-bar"><div class="rf" style="width:6%;background:var(--navy3)"></div></div></div></div></div>
+      </div>
+      <div class="card"><div class="ct">Monthly Earnings Breakdown <button class="btn btn-out btn-xs"><i class="ti ti-download"></i> Export CSV</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Date</th><th>Route</th><th>Trips</th><th>Passengers</th><th>Gross Revenue</th><th>Commission (5%)</th><th>Net Earnings</th></tr></thead>
+          <tbody>
+            <tr><td>17 May</td><td>Colombo → Kandy</td><td>2</td><td>88</td><td>LKR 14,960</td><td>LKR 748</td><td><strong style="color:var(--teal)">LKR 14,212</strong></td></tr>
+            <tr><td>16 May</td><td>Colombo → Galle</td><td>1</td><td>36</td><td>LKR 7,800</td><td>LKR 390</td><td><strong style="color:var(--teal)">LKR 7,410</strong></td></tr>
+            <tr><td>15 May</td><td>Negombo → Colombo</td><td>3</td><td>54</td><td>LKR 5,400</td><td>LKR 270</td><td><strong style="color:var(--teal)">LKR 5,130</strong></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div></div>
+
+    <!-- ADMIN -->
+    <div class="pg" id="admin-pg"><div class="pg-content">
+      <div class="pg-hdr"><h1>Admin Control Panel</h1><p>System status: <span style="color:var(--teal);font-weight:600"><i class="ti ti-circle-filled" style="font-size:9px"></i> All Services Operational</span></p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="si si-t"><i class="ti ti-users"></i></div><div class="val">1,284</div><div class="lbl">Registered Users</div><div class="trend tu">▲ +48 this week</div></div>
+        <div class="stat-card"><div class="si si-g"><i class="ti ti-bus"></i></div><div class="val">42</div><div class="lbl">Active Buses</div><div class="trend tu">▲ +3 this month</div></div>
+        <div class="stat-card"><div class="si si-gr"><i class="ti ti-ticket"></i></div><div class="val">8,420</div><div class="lbl">Today's Bookings</div><div class="trend tu">▲ 22% vs yesterday</div></div>
+        <div class="stat-card"><div class="si si-r"><i class="ti ti-currency-rupee"></i></div><div class="val">LKR 2.4M</div><div class="lbl">Total Revenue (MTD)</div><div class="trend tu">▲ 18% vs last month</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:16px">
+        <div class="card"><div class="ct">Bus Route Approvals <span class="badge bg-r">3 Pending</span></div>
+          <div class="tw"><table>
+            <thead><tr><th>Bus Name</th><th>Route</th><th>Operator</th><th>Seats</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Lanka Fast Express</strong></td><td>Colombo → Jaffna</td><td>Jayasuriya Trans.</td><td>54</td><td><div style="display:flex;gap:5px"><button class="btn btn-p btn-xs"><i class="ti ti-check"></i> Approve</button><button class="btn btn-xs" style="background:var(--red-light);color:var(--red);border-radius:5px"><i class="ti ti-x"></i> Reject</button></div></td></tr>
+              <tr><td><strong>Southern Star</strong></td><td>Galle → Matara</td><td>Coast Lines Ltd.</td><td>44</td><td><div style="display:flex;gap:5px"><button class="btn btn-p btn-xs"><i class="ti ti-check"></i> Approve</button><button class="btn btn-xs" style="background:var(--red-light);color:var(--red);border-radius:5px"><i class="ti ti-x"></i> Reject</button></div></td></tr>
+              <tr><td><strong>Eastern Link</strong></td><td>Colombo → Batticaloa</td><td>E. Express Co.</td><td>50</td><td><div style="display:flex;gap:5px"><button class="btn btn-p btn-xs"><i class="ti ti-check"></i> Approve</button><button class="btn btn-xs" style="background:var(--red-light);color:var(--red);border-radius:5px"><i class="ti ti-x"></i> Reject</button></div></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card"><div class="ct">Security & Fraud Monitor</div>
+          <div class="aa danger"><i class="ti ti-alert-triangle ic"></i><div><div class="aa-t">Suspicious Payment Activity</div><div class="aa-b">3 failed payment attempts from IP 192.168.1.x — flagged for review. Account temporarily locked.</div></div><button class="btn btn-xs" style="background:var(--red-light);color:var(--red);border:none;margin-left:auto;flex-shrink:0">Review</button></div>
+          <div class="aa success"><i class="ti ti-shield-check ic"></i><div><div class="aa-t">SSL Certificate Valid</div><div class="aa-b">All payment channels secure. PCI DSS Level 1 compliant. Last scan: 2 hours ago.</div></div></div>
+          <div class="aa warning"><i class="ti ti-alert-circle ic"></i><div><div class="aa-t">2 Refund Requests Pending</div><div class="aa-b">Amal Fernando (LKR 650) and Nimal Jayasuriya (LKR 850) awaiting approval.</div></div><button class="btn btn-xs" style="background:var(--gold-light);color:var(--gold2);border:none;margin-left:auto;flex-shrink:0">Process</button></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct">Live Bus Monitor <span class="badge bg-t">42 Active</span></div>
+          <div class="mc" style="min-height:250px">
+            <div class="mg"></div><div class="mrh"></div><div class="mrv"></div>
+            <div style="position:absolute;top:30%;left:25%;width:28px;height:28px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px rgba(0,201,167,0.2)"><i class="ti ti-bus" style="font-size:12px;color:white"></i></div>
+            <div style="position:absolute;top:55%;left:45%;width:28px;height:28px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px rgba(0,201,167,0.2)"><i class="ti ti-bus" style="font-size:12px;color:white"></i></div>
+            <div style="position:absolute;top:38%;left:65%;width:28px;height:28px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px rgba(245,166,35,0.2)"><i class="ti ti-bus" style="font-size:12px;color:white"></i></div>
+            <div style="position:absolute;top:68%;left:32%;width:28px;height:28px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px rgba(0,201,167,0.2)"><i class="ti ti-bus" style="font-size:12px;color:white"></i></div>
+            <div style="position:absolute;top:22%;left:55%;width:28px;height:28px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px rgba(231,76,60,0.2)"><i class="ti ti-bus" style="font-size:12px;color:white"></i></div>
+            <div class="mc-badge"><i class="ti ti-circle-filled" style="font-size:7px;color:var(--teal);margin-right:4px"></i>Sri Lanka · Live GPS</div>
+            <div style="position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:5px">
+              <div style="background:rgba(10,22,40,0.85);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;font-family:'Sora',sans-serif"><span style="color:var(--teal)">●</span> <span style="color:white">38 On Time</span></div>
+              <div style="background:rgba(10,22,40,0.85);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;font-family:'Sora',sans-serif"><span style="color:var(--gold)">●</span> <span style="color:white">3 Delayed</span></div>
+              <div style="background:rgba(10,22,40,0.85);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:600;font-family:'Sora',sans-serif"><span style="color:var(--red)">●</span> <span style="color:white">1 Alert</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="ct">Recent User Registrations</div>
+          <div class="tw"><table>
+            <thead><tr><th>User</th><th>Joined</th><th>Trips</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Kasun Perera</strong><br><span style="font-size:10px;color:var(--text3)">kasun@email.com</span></td><td>17 May</td><td>12</td><td><span class="badge bg-gr">Active</span></td></tr>
+              <tr><td><strong>Priya Silva</strong><br><span style="font-size:10px;color:var(--text3)">priya@email.com</span></td><td>14 May</td><td>5</td><td><span class="badge bg-gr">Active</span></td></tr>
+              <tr><td><strong>Amal Fernando</strong><br><span style="font-size:10px;color:var(--text3)">amal@email.com</span></td><td>10 May</td><td>1</td><td><span class="badge bg-gd">Pending</span></td></tr>
+              <tr><td><strong>Sachini Bandara</strong><br><span style="font-size:10px;color:var(--text3)">sachini@email.com</span></td><td>08 May</td><td>8</td><td><span class="badge bg-gr">Active</span></td></tr>
+              <tr><td><strong>Ruwan Jayasuriya</strong><br><span style="font-size:10px;color:var(--text3)">ruwan@email.com</span></td><td>05 May</td><td>0</td><td><span class="badge bg-r">Blocked</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div></div>
+
+  </div>
+</div>
+
+<script>
+var cRole='passenger';
+function enterApp(role){
+  document.getElementById('landing-pg').style.display='none';
+  document.getElementById('app-shell').style.display='flex';
+  switchRole(role);
+  if(role==='passenger')showPg('home-pg');
+  else if(role==='owner')showPg('owner-pg');
+  else showPg('admin-pg');
+}
+function switchRole(role){
+  cRole=role;
+  ['passenger','owner','admin'].forEach(r=>{
+    var n=document.getElementById('nav-'+r);
+    if(n)n.style.display=r===role?'block':'none';
+    var t=document.getElementById('tab-'+r.charAt(0));
+    if(t)t.className='sb-role-tab'+(r===role?' active':'');
+  });
+  var names={passenger:{name:'Kasun Perera',role:'Passenger',init:'KP'},owner:{name:'Roshan Silva',role:'Bus Operator',init:'RS'},admin:{name:'Admin User',role:'System Admin',init:'AD'}};
+  var u=names[role]||names.passenger;
+  document.getElementById('sb-nm').textContent=u.name;
+  document.getElementById('sb-rl').textContent=u.role;
+  document.getElementById('sb-av').textContent=u.init;
+  document.getElementById('tb-nm').textContent=u.name;
+  document.getElementById('tb-av').textContent=u.init;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+}
+function showPg(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  var el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  if(id==='seats-pg')initSeats();
+  if(id==='suc-pg')initQR();
+}
+function goLanding(){
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('landing-pg').style.display='block';
+}
+function selP(el){document.querySelectorAll('.pm').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+var sel=[];
+function initSeats(){
+  var g=document.getElementById('wsg');
+  if(!g||g.children.length>0)return;
+  var bk=[3,7,11,18,22,28,33,40];
+  for(var i=1;i<=44;i++){
+    var col=(i-1)%5;
+    var s=document.createElement('div');
+    if(col===2){s.className='seat aisle';g.appendChild(s);continue;}
+    if(bk.includes(i)){s.className='seat booked';s.textContent=i;g.appendChild(s);continue;}
+    s.className='seat';s.textContent=i;
+    (function(n,seat){
+      seat.onclick=function(){
+        if(seat.classList.contains('selected')){seat.classList.remove('selected');sel=sel.filter(x=>x!==n);}
+        else if(sel.length<6){seat.classList.add('selected');sel.push(n);}
+        var ss=document.getElementById('ws-s');
+        var st=document.getElementById('ws-t');
+        if(ss)ss.textContent=sel.length>0?sel.join(', '):'—';
+        if(st)st.textContent='LKR '+(sel.length*850+50).toLocaleString();
+      };
+    })(i,s);
+    g.appendChild(s);
+  }
+}
+function initQR(){
+  var d=document.getElementById('tqr');
+  if(!d||d.children.length>0)return;
+  var p=[1,0,1,1,0,1,0,1,1,0,0,1,0,1,1,0,1,0,0,1,1,0,1,0,0,1,0,1,0,1,0,1,1,0,1,1,0,0,1,0,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,0,1,0,1,1,0,1,0,1,0,0,1,1,0,0,1,1,0,0,1,0,1,1,0,1,1,0,0,1,0,0,1,1,0,0,0,1,1,0,1,0,0,1,1];
+  p.forEach(function(v){var c=document.createElement('div');c.style.cssText='border-radius:1px;background:'+(v?'#0A1628':'#fff');d.appendChild(c);});
+}
+</script>
